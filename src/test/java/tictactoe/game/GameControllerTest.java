@@ -149,7 +149,7 @@ class GameControllerTest {
         Game game = GameService.newGameInstance(appUser, false);
         when(mockGameService.create(any(), anyBoolean())).thenReturn(game);
 
-        // when: unchecked checkbox means browser omits the param entirely
+        // when
         assertThat(mockMvcTester.post()
                 .uri("/new-game")
                 .principal(mockPrincipal)
