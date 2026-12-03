@@ -36,44 +36,39 @@ public class GameController {
     }
 
     /**
-     * Controller method handles two distinct flows:
-     * <ol>
-     *     <li>Start a new game. If computer goes first, then immediately select center tile for it.</li>
-     *     <li>Take turns in an existing game for the player and then the computer.</li>
-     * </ol>
-     * Implementation note: Letting the method have two responsibilities is a deliberate choice in the name of
-     * simplicity. UI state changes go through an HTML form POST submission. Hence, different operations (i.e. new game
-     * vs take turns) submit to the same endpoint. One natural evolution (path not taken to keep things simple) is to
-     * introduce a RESTful API with separate endpoints. Consequently, the frontend paradigm would need to change from
-     * server-side rendering (SSR) to client-side rendering (CSR).
+     * Start a new game. If computer goes first, then immediately select center tile for it.
+     * <p>
+     * Follows Post/Redirect/Get: state changes here, then the browser is redirected to {@link #index} for rendering.
+     * Hence, a page refresh does not resubmit the form.
      */
-    @PostMapping("/")
-    public String takeTurns(
-            Model model,
+    @PostMapping("/new-game")
+    public String newGame(
             Principal principal,
-            @RequestParam("tile-id") String tileId,
-            @RequestParam(value = "new-game", required = false, defaultValue = "false") boolean newGame,
             @RequestParam(value = "player-go-first", required = false, defaultValue = "false") boolean playerGoFirst
     ) {
-        AppUser appUser = getAppUser(principal);
+        Game game = gameService.create(getAppUser(principal), playerGoFirst);
 
-        Game game;
-        if (newGame) {
-            game = gameService.create(appUser, playerGoFirst);
-
-            if (!playerGoFirst) {
-                // give computer a small advantage by always placing X in the center as its first move
-                gameService.takeTurn(game, "1-1");
-            }
-        } else {
-            game = gameService.getLastGame(appUser);
-            gameService.takeTurn(game, tileId); // Player Turn
-            gameService.takeTurnRandom(game); // Computer Turn
+        if (!playerGoFirst) {
+            // give computer a small advantage by always placing X in the center as its first move
+            gameService.takeTurn(game, "1-1");
         }
 
-        setModelGameAttributes(model, game);
+        return "redirect:/";
+    }
 
-        return "index";
+    /**
+     * Mark a tile for the player and then immediately take a random turn for the computer.
+     * <p>
+     * Follows Post/Redirect/Get (see {@link #newGame}).
+     */
+    @PostMapping("/mark-tile")
+    public String markTile(Principal principal, @RequestParam("tile-id") String tileId) {
+        Game game = gameService.getLastGame(getAppUser(principal));
+
+        gameService.takeTurn(game, tileId); // Player Turn
+        gameService.takeTurnRandom(game); // Computer Turn
+
+        return "redirect:/";
     }
 
     static void setModelGameAttributes(Model model, Game game) {

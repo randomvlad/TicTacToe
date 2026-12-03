@@ -15,22 +15,14 @@ function addClickEvent(elementId, clickFunction) {
 
 ready(() => {
 
-  const gameOverState = document.getElementById("is-game-over");
+  // tiles are only marked "available" while the game is in progress
+  const availableTiles = document.querySelectorAll(".board-row-tile.available");
 
-  if (gameOverState && gameOverState.value !== "true") {
-    const availableTiles = document.querySelectorAll(".board-row-tile.available");
-
-    availableTiles.forEach(tile => {
-      tile.addEventListener("click", (event) => {
-        document.getElementById("tile-id").value = event.target.id;
-        document.getElementById("form-mark-tile").submit();
-      });
+  availableTiles.forEach(tile => {
+    tile.addEventListener("click", (event) => {
+      document.getElementById("tile-id").value = event.target.id;
+      document.getElementById("form-mark-tile").submit();
     });
-  }
-
-  addClickEvent("btn-new-game", () => {
-    document.getElementById("new-game").value = "yes";
-    document.getElementById("form-mark-tile").submit();
   });
 
   addClickEvent("link-user-logout", () => {

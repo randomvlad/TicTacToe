@@ -91,10 +91,8 @@ class GameControllerTest {
     }
 
     @Test
-    void takeTurns_NewGamePlayerGoFirst_EmptyBoardState() {
+    void newGame_PlayerGoFirst_GameCreatedAndRedirected() {
         // given
-        String tileId = "not-applicable"; // user clicked "New Game"
-        boolean newGame = true;
         boolean playerGoFirst = true;
 
         AppUser appUser = new AppUser();
@@ -105,28 +103,20 @@ class GameControllerTest {
 
         // when
         assertThat(mockMvcTester.post()
-                .uri("/")
+                .uri("/new-game")
                 .principal(mockPrincipal)
-                .param("tile-id", tileId)
-                .param("new-game", String.valueOf(newGame))
                 .param("player-go-first", String.valueOf(playerGoFirst))
         ) // then
-                .hasStatusOk()
-                .hasViewName("index")
-                .model()
-                    .containsEntry("playerGoFirst", playerGoFirst)
-                    .containsEntry("playStatus", "IN_PROGRESS")
-                    .containsEntry("board", game.getRows());
+                .hasStatus3xxRedirection()
+                .hasRedirectedUrl("/");
 
         verify(mockUserRepository, only()).findByUsername(mockPrincipal.getName());
         verify(mockGameService, only()).create(appUser, playerGoFirst);
     }
 
     @Test
-    void takeTurns_NewGameComputerGoFirst_ComputerTakesCenter() {
+    void newGame_ComputerGoFirst_ComputerTakesCenter() {
         // given
-        String tileId = "not-applicable"; // user clicked "New Game"
-        boolean newGame = true;
         boolean playerGoFirst = false; // computer goes first
 
         AppUser appUser = new AppUser();
@@ -137,18 +127,12 @@ class GameControllerTest {
 
         // when
         assertThat(mockMvcTester.post()
-                .uri("/")
+                .uri("/new-game")
                 .principal(mockPrincipal)
-                .param("tile-id", tileId)
-                .param("new-game", String.valueOf(newGame))
                 .param("player-go-first", String.valueOf(playerGoFirst))
         ) // then
-                .hasStatusOk()
-                .hasViewName("index")
-                .model()
-                .containsEntry("playerGoFirst", playerGoFirst)
-                .containsEntry("playStatus", "IN_PROGRESS")
-                .containsEntry("board", game.getRows());
+                .hasStatus3xxRedirection()
+                .hasRedirectedUrl("/");
 
         verify(mockUserRepository, only()).findByUsername(mockPrincipal.getName());
         verify(mockGameService).create(appUser, playerGoFirst);
@@ -157,7 +141,29 @@ class GameControllerTest {
     }
 
     @Test
-    void takeTurns_InProgressGame_LoadLastGameMakePlayerAndComputerTurns() {
+    void newGame_PlayerGoFirstUnchecked_ComputerGoesFirst() {
+        // given
+        AppUser appUser = new AppUser();
+        when(mockUserRepository.findByUsername(any())).thenReturn(appUser);
+
+        Game game = GameService.newGameInstance(appUser, false);
+        when(mockGameService.create(any(), anyBoolean())).thenReturn(game);
+
+        // when: unchecked checkbox means browser omits the param entirely
+        assertThat(mockMvcTester.post()
+                .uri("/new-game")
+                .principal(mockPrincipal)
+        ) // then
+                .hasStatus3xxRedirection()
+                .hasRedirectedUrl("/");
+
+        verify(mockGameService).create(appUser, false);
+        verify(mockGameService).takeTurn(game, "1-1");
+        verifyNoMoreInteractions(mockGameService);
+    }
+
+    @Test
+    void markTile_InProgressGame_PlayerAndComputerTurnsTakenAndRedirected() {
         // given
         String tileId = "0-1";
         AppUser appUser = new AppUser();
@@ -168,16 +174,12 @@ class GameControllerTest {
 
         // when
         assertThat(mockMvcTester.post()
-                .uri("/")
+                .uri("/mark-tile")
                 .principal(mockPrincipal)
                 .param("tile-id", tileId)
         ) // then
-                .hasStatusOk()
-                .hasViewName("index")
-                .model()
-                .containsEntry("playerGoFirst", false)
-                .containsEntry("playStatus", "IN_PROGRESS")
-                .containsEntry("board", lastGame.getRows());
+                .hasStatus3xxRedirection()
+                .hasRedirectedUrl("/");
 
         verify(mockUserRepository, only()).findByUsername(mockPrincipal.getName());
         verify(mockGameService).getLastGame(appUser);
