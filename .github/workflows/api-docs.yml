@@ -1,0 +1,63 @@
+# Builds the API docs (Spring REST Docs + Asciidoctor) and publishes them to GitHub Pages.
+# Pull requests only build the docs, so broken docs fail the check before merge. Pushes to master also deploy.
+# See: https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
+
+name: "API Docs"
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Allow one deployment at a time, but don't cancel one that's in progress
+concurrency:
+  group: "api-docs-${{ github.ref }}"
+  cancel-in-progress: false
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+    - name: Set up JDK 27
+      uses: actions/setup-java@v4
+      with:
+        java-version: '27'
+        distribution: 'temurin'
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
+
+    # Runs the tests that generate the snippets, then renders src/docs/asciidoc/index.adoc
+    - name: Build API docs
+      run: ./gradlew asciidoctor
+
+    - name: Upload Pages artifact
+      if: github.event_name != 'pull_request'
+      uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      with:
+        path: build/docs/asciidoc
+
+  deploy:
+
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -3,6 +3,7 @@ plugins {
     id 'org.springframework.boot' version '4.1.1'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'jacoco'
+    id 'org.asciidoctor.jvm.convert' version '4.0.5'
 }
 
 group = 'com.randomvlad'
@@ -18,6 +19,14 @@ repositories {
     mavenCentral()
 }
 
+configurations {
+    asciidoctorExt
+}
+
+ext {
+    snippetsDir = file('build/generated-snippets')
+}
+
 dependencies {
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
@@ -28,7 +37,10 @@ dependencies {
     implementation 'com.fasterxml.jackson.core:jackson-databind'
     runtimeOnly 'com.h2database:h2'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-restdocs'
+    testImplementation 'org.springframework.restdocs:spring-restdocs-mockmvc'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    asciidoctorExt 'org.springframework.restdocs:spring-restdocs-asciidoctor'
 
     // See: https://projectlombok.org/setup/gradle
     compileOnly("org.projectlombok:lombok:1.18.48")
@@ -39,7 +51,20 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+    outputs.dir snippetsDir // Spring REST Docs snippets, see GameControllerApiDocsTest
     finalizedBy jacocoTestReport // report is always generated after tests run
+}
+
+// API docs: src/docs/asciidoc/index.adoc + test-generated snippets → build/docs/asciidoc/index.html
+// See: https://docs.spring.io/spring-restdocs/docs/current/reference/htmlsingle/#getting-started-build-configuration
+asciidoctorj {
+    version = '3.0.1' // spring-restdocs-asciidoctor 4.x requires AsciidoctorJ 3; the plugin defaults to 2.x
+}
+
+tasks.named('asciidoctor') {
+    configurations 'asciidoctorExt'
+    inputs.dir snippetsDir
+    dependsOn test
 }
 
 jacocoTestReport {
