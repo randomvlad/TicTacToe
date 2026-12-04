@@ -8,7 +8,7 @@
 A password-protected web app to play tic-tac-toe against a simple computer opponent.
 
 > [!Note]
-> Back in 2015, I was given a take-home interview test to create a tic-tac-toe game. Over the years I kept tinkering and expanding the project to a more "production grade" level (test coverage, user login, security scans, persistence layer, clean DRY code that follows best practices and keeps modularity in mind). The interview loop has long been closed, but the project took on a life of its own.
+> Back in 2015, I was given a take-home interview test to create a tic-tac-toe game. Over the years I kept tinkering and expanding the project to a more "production grade" level. It includes 90%+ test coverage, security scans, user login, a persistence layer, [auto-generated docs](https://randomvlad.github.io/TicTacToe/), and clean, DRY code written with best practices and low coupling in mind. The interview loop has long been closed, but the project took on a life of its own as a [happy accident](https://www.youtube.com/shorts/KKN-qE2bRuU).
 
 ## Overview
 * Play on a 3x3 board, choosing whether to go first or second.
@@ -23,11 +23,11 @@ A password-protected web app to play tic-tac-toe against a simple computer oppon
 | | Technology |
 |---|---|
 | __Language__ | Java 27 |
-| __Framework__ | Spring Boot v4.1 |
-| __Data Layer__ | H2 Database, JPA & Hibernate v7.4 | 
-| __UI Layer__ | HTML, CSS, JavaScript, [Bootstrap](https://getbootstrap.com/) v5, [Thymeleaf](https://www.thymeleaf.org/) v3.1 |
-| __Testing__ | JUnit 5, Mockito, AssertJ |
-| __Build Tool__ | Gradle v9.8 |
+| __Framework__ | Spring Boot 4 |
+| __Data Layer__ | H2 Database, JPA & Hibernate |
+| __UI Layer__ | [Thymeleaf](https://www.thymeleaf.org/), [Bootstrap](https://getbootstrap.com/), HTML, CSS, JavaScript |
+| __Testing__ | JUnit, Mockito, AssertJ |
+| __Build Tools & CI__ | Gradle, GitHub Actions |
 
 ## Install & Run
 * Clone repo `git clone https://github.com/randomvlad/TicTacToe.git` and navigate `cd TicTacToe`
