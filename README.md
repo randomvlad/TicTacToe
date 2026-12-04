@@ -45,9 +45,10 @@ A password-protected web app to play tic-tac-toe against a simple computer oppon
 
 ## HTTP Endpoints
 
-The app renders HTML server-side, so its endpoints are browser routes (page loads and form posts) rather than a JSON API. They let a logged-in user view the game, start a new game and mark a tile.
+Check the [HTTP endpoint docs](https://randomvlad.github.io/TicTacToe/).
 
-See the **[HTTP endpoint docs](https://randomvlad.github.io/TicTacToe/)**, which are generated with [Spring REST Docs](https://spring.io/projects/spring-restdocs). To build the docs locally, run `./gradlew asciidoctor` and open `build/docs/asciidoc/index.html`.
+> [!Note]
+> The app renders HTML server-side, so its endpoints are browser routes (page loads and form posts) and not a JSON API. Docs are generated with [Spring REST Docs](https://spring.io/projects/spring-restdocs). To build the docs locally, run `./gradlew asciidoctor` and open `build/docs/asciidoc/index.html`.
 
 ## Data Schema
 
