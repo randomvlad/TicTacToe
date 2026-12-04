@@ -44,6 +44,14 @@
   background: #EEE;
 }
 
+.board[data-player-mark="x"] .board-row-tile.available:hover::after {
+  content: "x";
+}
+
+.board[data-player-mark="o"] .board-row-tile.available:hover::after {
+  content: "o";
+}
+
 .btn-new-game-wrap {
   margin-top: 10px;
 }

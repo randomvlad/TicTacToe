@@ -32,7 +32,7 @@
       </th:block>
     </h4>
 
-    <table class="board">
+    <table class="board" th:attr="data-player-mark=${playerGoFirst ? 'x' : 'o'}">
       <tr th:each="row, rowIter : ${board}" class="board-row">
         <td th:each="tile, tileIter : ${row}">
           <div th:id="${rowIter.index} + '-' + ${tileIter.index}"
