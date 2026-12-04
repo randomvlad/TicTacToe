@@ -51,11 +51,11 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
-    outputs.dir snippetsDir // Spring REST Docs snippets, see GameControllerApiDocsTest
+    outputs.dir snippetsDir // Spring REST Docs snippets, see GameControllerDocsTest
     finalizedBy jacocoTestReport // report is always generated after tests run
 }
 
-// API docs: src/docs/asciidoc/index.adoc + test-generated snippets → build/docs/asciidoc/index.html
+// HTTP endpoint docs: src/docs/asciidoc/index.adoc + test-generated snippets → build/docs/asciidoc/index.html
 // See: https://docs.spring.io/spring-restdocs/docs/current/reference/htmlsingle/#getting-started-build-configuration
 asciidoctorj {
     version = '3.0.1' // spring-restdocs-asciidoctor 4.x requires AsciidoctorJ 3; the plugin defaults to 2.x
