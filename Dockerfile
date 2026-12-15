@@ -3,7 +3,7 @@
 ##############################
 ## Build stage
 ##############################
-FROM eclipse-temurin:27-jdk@sha256:efb718e704212897cae823d91ac5cc9ce4597419c39449299faee2eadbc8294a AS build
+FROM eclipse-temurin:27-jdk@sha256:aa7488aba88894cbf34bd8f278353741e7382aaa8e53599a21b74dde45bf5351 AS build
 WORKDIR /workspace
 
 # Resolve dependencies first so this layer is cached until the build files change
@@ -19,7 +19,7 @@ RUN ./gradlew --no-daemon bootJar -x test \
 ##############################
 ## Runtime stage
 ##############################
-FROM eclipse-temurin:27-jre@sha256:3c6bf5a5c6d9365435904811c1909a6e34a6a10e9244a77443eebc9291d4f0c7
+FROM eclipse-temurin:27-jre@sha256:e75a6c838b4ae25e225bd1c3d9cec1e705a2f451ab766b14315b93882623267d
 WORKDIR /app
 
 RUN useradd --system --no-create-home --shell /usr/sbin/nologin app
